@@ -15,7 +15,7 @@ class MovieRepositoryImpl(
 ) : MovieRepository {
 
     private companion object {
-        const val API_KEY = "ISI_API_KEY_KAMU_DI_SINI"
+        const val API_KEY = "0afb2baeef0ac6500403dd2113858914"
     }
 
     override fun getPopularMovies(): Flow<List<Movie>> = flow {

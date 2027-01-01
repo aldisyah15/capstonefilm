@@ -11,6 +11,7 @@ import com.example.capstonefilm.databinding.FragmentHomeBinding
 import com.example.capstonefilm.ui.detail.DetailFragment
 import kotlinx.coroutines.launch
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import com.example.capstonefilm.R
 
 class HomeFragment : Fragment() {
 
