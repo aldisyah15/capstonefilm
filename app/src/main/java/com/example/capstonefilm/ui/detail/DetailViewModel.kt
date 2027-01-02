@@ -23,11 +23,19 @@ class DetailViewModel(private val movieUseCase: MovieUseCase) : ViewModel() {
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    // Penanda supaya collector isFavorite tidak dipasang berulang kali
+    // kalau getMovieDetail() dipanggil lagi (mis. rotasi layar),
+    // karena collector lama tidak pernah berhenti.
+    private var observingFavorite = false
+
     fun getMovieDetail(movieId: Int) {
         // Amati Room: setiap insert/delete favorit langsung mengubah tombol.
-        viewModelScope.launch {
-            movieUseCase.isFavorite(movieId).collect { favorite ->
-                _isFavorite.value = favorite
+        if (!observingFavorite) {
+            observingFavorite = true
+            viewModelScope.launch {
+                movieUseCase.isFavorite(movieId).collect { favorite ->
+                    _isFavorite.value = favorite
+                }
             }
         }
         viewModelScope.launch {
