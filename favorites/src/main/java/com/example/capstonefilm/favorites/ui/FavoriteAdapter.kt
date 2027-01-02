@@ -7,7 +7,10 @@ import com.bumptech.glide.Glide
 import com.example.capstonefilm.core.domain.model.Movie
 import com.example.capstonefilm.favorites.databinding.ItemFavoriteBinding
 
-class FavoriteAdapter(private val onRemoveClick: (Movie) -> Unit) :
+class FavoriteAdapter(
+    private val onRemoveClick: (Movie) -> Unit,
+    private val onItemClick: (Movie) -> Unit = {}
+) :
     RecyclerView.Adapter<FavoriteAdapter.FavoriteViewHolder>() {
 
     private var movies = listOf<Movie>()
@@ -26,6 +29,8 @@ class FavoriteAdapter(private val onRemoveClick: (Movie) -> Unit) :
                 .load("https://image.tmdb.org/t/p/w500${movie.posterPath}")
                 .into(binding.ivPoster)
             binding.btnRemove.setOnClickListener { onRemoveClick(movie) }
+            // Klik item (di luar tombol Hapus) membuka halaman detail.
+            binding.root.setOnClickListener { onItemClick(movie) }
         }
     }
 

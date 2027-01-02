@@ -25,4 +25,8 @@ class MovieUseCase(private val repository: MovieRepository) {
     suspend fun removeFavorite(movie: Movie) {
         repository.removeFavorite(movie)
     }
+
+    fun isFavorite(movieId: Int): Flow<Boolean> {
+        return repository.isFavorite(movieId)
+    }
 }

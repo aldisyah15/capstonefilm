@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.library")
+    id("com.android.dynamic-feature")
 }
 
 android {
@@ -32,6 +32,9 @@ android {
 }
 
 dependencies {
+    // Arah dependensi dibalik: dynamic feature bergantung pada base module (:app),
+    // bukan sebaliknya. :app tidak boleh lagi implementation(project(":favorites")).
+    implementation(project(":app"))
     implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

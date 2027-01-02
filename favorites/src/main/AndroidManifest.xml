@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:dist="http://schemas.android.com/apk/distribution">
+
+    <!-- Modul dynamic feature. onDemand=false = install-time delivery:
+         modul ikut terpasang bersama base APK, jadi bisa langsung dicoba
+         dari Android Studio tanpa unduhan Play Store. -->
+    <dist:module
+        dist:instant="false"
+        dist:onDemand="false"
+        dist:title="@string/title_favorites">
+        <dist:fusing dist:include="true" />
+    </dist:module>
+
+    <application />
+</manifest>

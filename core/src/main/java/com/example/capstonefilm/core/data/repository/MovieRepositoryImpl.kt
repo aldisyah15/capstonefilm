@@ -25,7 +25,10 @@ class MovieRepositoryImpl(
 
     override suspend fun getMovieDetail(movieId: Int): Movie {
         val response = apiService.getMovieDetail(movieId, API_KEY)
-        return DataMapper.mapResponseToDomain(response)
+        val domain = DataMapper.mapResponseToDomain(response)
+        // Jangan selalu false: cek Room apakah film ini sudah difavoritkan.
+        val favorite = movieDao.getFavoriteById(movieId) != null
+        return domain.copy(isFavorite = favorite)
     }
 
     override fun getFavoriteMovies(): Flow<List<Movie>> {
@@ -42,5 +45,9 @@ class MovieRepositoryImpl(
     override suspend fun removeFavorite(movie: Movie) {
         val entity = DataMapper.mapDomainToEntity(movie)
         movieDao.deleteFavorite(entity)
+    }
+
+    override fun isFavorite(movieId: Int): Flow<Boolean> {
+        return movieDao.observeFavoriteById(movieId).map { it != null }
     }
 }

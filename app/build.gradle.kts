@@ -12,6 +12,9 @@ android {
         version = release(37)
     }
 
+    // Daftarkan modul dynamic feature di sini (bukan sebagai dependency).
+    dynamicFeatures = [":favorites"]
+
     defaultConfig {
         applicationId = "com.example.capstonefilm"
         minSdk = 24
@@ -37,7 +40,6 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation(project(":favorites"))
 
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
@@ -56,4 +58,6 @@ dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("io.insert-koin:koin-android:3.5.0")
+    // Play Feature Delivery: SplitInstallManager untuk memasang modul :favorites.
+    implementation("com.google.android.play:feature-delivery:2.1.0")
 }

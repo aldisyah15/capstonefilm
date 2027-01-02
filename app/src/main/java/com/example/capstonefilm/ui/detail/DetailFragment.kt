@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
@@ -18,6 +19,9 @@ class DetailFragment : Fragment() {
     private var currentMovieId: Int = 0
     companion object {
         private const val ARG_MOVIE_ID = "movie_id"
+        // @JvmStatic supaya bisa dipanggil lewat refleksi dari modul :favorites
+        // sebagai DetailFragment.newInstance(movieId) yang statis.
+        @JvmStatic
         fun newInstance(movieId: Int): DetailFragment {
             return DetailFragment().apply {
                 arguments = Bundle().apply { putInt(ARG_MOVIE_ID, movieId) }
@@ -35,6 +39,13 @@ class DetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.getMovieDetail(currentMovieId)
+
+        // Klik dipasang sekali di sini, bukan di dalam collect, supaya tidak
+        // menangkap nilai movie/isFavorite yang sudah usang.
+        binding.btnFavorite.setOnClickListener {
+            viewModel.toggleFavorite()
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.movie.collect { movie ->
                 movie?.let {
@@ -42,10 +53,22 @@ class DetailFragment : Fragment() {
                     binding.tvRatingDetail.text = it.rating.toString()
                     binding.tvOverviewDetail.text = it.overview
                     Glide.with(requireContext()).load("https://image.tmdb.org/t/p/w500${it.posterPath}").into(binding.ivPosterDetail)
-                    binding.btnFavorite.text = if (it.isFavorite) "Hapus Favorit" else "Tambah Favorit"
-                    binding.btnFavorite.setOnClickListener { _ ->
-                        if (it.isFavorite) viewModel.removeFavorite(it) else viewModel.addFavorite(it)
-                    }
+                }
+            }
+        }
+
+        // Tombol mengikuti Room secara reaktif: berubah langsung setelah ditekan.
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.isFavorite.collect { favorite ->
+                binding.btnFavorite.text = if (favorite) "Hapus Favorit" else "Tambah Favorit"
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.error.collect { message ->
+                if (message != null) {
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                    viewModel.clearError()
                 }
             }
         }

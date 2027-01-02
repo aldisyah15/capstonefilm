@@ -14,6 +14,15 @@ interface MovieDao {
     @Query("SELECT * FROM movies")
     fun getFavoriteMovies(): Flow<List<MovieEntity>>
 
+    // Dipakai sekali saat memuat detail: apakah film ini sudah favorit?
+    @Query("SELECT * FROM movies WHERE id = :movieId")
+    suspend fun getFavoriteById(movieId: Int): MovieEntity?
+
+    // Sumber reaktif status favorit: berubah otomatis saat
+    // insert/delete favorit, tanpa perlu memuat ulang detail.
+    @Query("SELECT * FROM movies WHERE id = :movieId")
+    fun observeFavoriteById(movieId: Int): Flow<MovieEntity?>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFavorite(movie: MovieEntity)
 
